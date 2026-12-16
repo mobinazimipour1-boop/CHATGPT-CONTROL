@@ -123,10 +123,11 @@ internal sealed class RemoteServer : IDisposable
         var width = Math.Max(1, (int)(bounds.Width * scale));
         var height = Math.Max(1, (int)(bounds.Height * scale));
         using var bitmap = new Bitmap(width, height);
+        using (var capture = CaptureScreen(bounds))
         using (var graphics = Graphics.FromImage(bitmap))
         {
             graphics.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
-            graphics.DrawImage(CaptureScreen(bounds), new Rectangle(0, 0, width, height));
+            graphics.DrawImage(capture, new Rectangle(0, 0, width, height));
         }
         using var stream = new MemoryStream();
         var encoder = ImageCodecInfo.GetImageEncoders().First(x => x.MimeType == "image/jpeg");
