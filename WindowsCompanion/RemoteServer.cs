@@ -1,5 +1,5 @@
+using System.Drawing;
 using System.Drawing.Imaging;
-using System.Net;
 using System.Net.WebSockets;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -30,7 +30,6 @@ internal sealed class RemoteServer : IDisposable
     }
 
     public void SetControlAllowed(bool allowed) => controlAllowed = allowed;
-
     public Task StartAsync() => app.StartAsync();
 
     private async Task HandleRemote(HttpContext context)
@@ -44,40 +43,43 @@ internal sealed class RemoteServer : IDisposable
 
         using var socket = await context.WebSockets.AcceptWebSocketAsync();
         status("آیفون متصل شد");
-        var buffer = new byte[4096];
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(context.RequestAborted);
+        var receiveTask = ReceiveLoop(socket, linked.Token);
         try
         {
-            while (!stopped && socket.State == WebSocketState.Open)
+            while (!stopped && socket.State == WebSocketState.Open && !receiveTask.IsCompleted)
             {
-                await SendFrame(socket, context.RequestAborted);
-                if (socket.State != WebSocketState.Open) break;
-
-                if (socket.ReceiveAsync(buffer, context.RequestAborted).IsCompletedSuccessfully)
-                {
-                    // Receive is handled below using a bounded wait to keep screen updates responsive.
-                }
-                var receive = await ReceiveOne(socket, buffer, context.RequestAborted);
-                if (receive is not null) HandleCommand(receive);
-                await Task.Delay(100, context.RequestAborted);
+                await SendFrame(socket, linked.Token);
+                await Task.Delay(150, linked.Token);
             }
         }
         catch (OperationCanceledException) { }
         catch (WebSocketException) { }
-        finally { status("اتصال آیفون قطع شد"); }
+        finally
+        {
+            linked.Cancel();
+            try { await receiveTask; } catch { }
+            status("اتصال آیفون قطع شد");
+        }
     }
 
-    private static async Task<string?> ReceiveOne(WebSocket socket, byte[] buffer, CancellationToken token)
+    private async Task ReceiveLoop(WebSocket socket, CancellationToken token)
     {
-        using var ms = new MemoryStream();
-        WebSocketReceiveResult result;
-        do
+        var buffer = new byte[4096];
+        while (!stopped && socket.State == WebSocketState.Open)
         {
-            result = await socket.ReceiveAsync(buffer, token);
-            if (result.MessageType == WebSocketMessageType.Close) return null;
-            if (result.MessageType != WebSocketMessageType.Text || ms.Length + result.Count > 8192) return null;
-            ms.Write(buffer, 0, result.Count);
-        } while (!result.EndOfMessage);
-        return Encoding.UTF8.GetString(ms.ToArray());
+            using var ms = new MemoryStream();
+            WebSocketReceiveResult result;
+            do
+            {
+                result = await socket.ReceiveAsync(buffer, token);
+                if (result.MessageType == WebSocketMessageType.Close) return;
+                if (result.MessageType != WebSocketMessageType.Text || ms.Length + result.Count > 8192) return;
+                ms.Write(buffer, 0, result.Count);
+            } while (!result.EndOfMessage);
+
+            HandleCommand(Encoding.UTF8.GetString(ms.ToArray()));
+        }
     }
 
     private void HandleCommand(string json)
@@ -93,9 +95,10 @@ internal sealed class RemoteServer : IDisposable
                 var x = Math.Clamp(root.GetProperty("x").GetDouble(), 0, 1);
                 var y = Math.Clamp(root.GetProperty("y").GetDouble(), 0, 1);
                 var bounds = SystemInformation.VirtualScreen;
-                SetCursorPos(bounds.Left + (int)(x * bounds.Width), bounds.Top + (int)(y * bounds.Height));
+                SetCursorPos(bounds.Left + (int)(x * (bounds.Width - 1)), bounds.Top + (int)(y * (bounds.Height - 1)));
                 var action = root.TryGetProperty("action", out var a) ? a.GetString() : "move";
-                if (action == "click") mouse_event(0x0002 | 0x0004, 0, 0, 0, UIntPtr.Zero);
+                if (action == "click") mouse_event(0x0002, 0, 0, 0, UIntPtr.Zero);
+                if (action == "click") mouse_event(0x0004, 0, 0, 0, UIntPtr.Zero);
             }
             else if (type == "key")
             {
@@ -114,19 +117,38 @@ internal sealed class RemoteServer : IDisposable
 
     private static async Task SendFrame(WebSocket socket, CancellationToken token)
     {
-        using var bitmap = new Bitmap(SystemInformation.VirtualScreen.Width, SystemInformation.VirtualScreen.Height);
+        var bounds = SystemInformation.VirtualScreen;
+        const int maxWidth = 1280;
+        var scale = Math.Min(1.0, (double)maxWidth / Math.Max(1, bounds.Width));
+        var width = Math.Max(1, (int)(bounds.Width * scale));
+        var height = Math.Max(1, (int)(bounds.Height * scale));
+        using var bitmap = new Bitmap(width, height);
         using (var graphics = Graphics.FromImage(bitmap))
-            graphics.CopyFromScreen(SystemInformation.VirtualScreen.Location, Point.Empty, bitmap.Size);
+        {
+            graphics.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+            graphics.DrawImage(CaptureScreen(bounds), new Rectangle(0, 0, width, height));
+        }
         using var stream = new MemoryStream();
-        bitmap.Save(stream, ImageFormat.Jpeg);
+        var encoder = ImageCodecInfo.GetImageEncoders().First(x => x.MimeType == "image/jpeg");
+        using var parameters = new EncoderParameters(1);
+        parameters.Param[0] = new EncoderParameter(Encoder.Quality, 55L);
+        bitmap.Save(stream, encoder, parameters);
         var payload = JsonSerializer.SerializeToUtf8Bytes(new
         {
             type = "frame",
-            width = bitmap.Width,
-            height = bitmap.Height,
+            width,
+            height,
             jpeg = Convert.ToBase64String(stream.ToArray())
         });
         await socket.SendAsync(payload, WebSocketMessageType.Text, true, token);
+    }
+
+    private static Bitmap CaptureScreen(Rectangle bounds)
+    {
+        var bitmap = new Bitmap(bounds.Width, bounds.Height);
+        using var graphics = Graphics.FromImage(bitmap);
+        graphics.CopyFromScreen(bounds.Location, Point.Empty, bounds.Size);
+        return bitmap;
     }
 
     public void Dispose()
