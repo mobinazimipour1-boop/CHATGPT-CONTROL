@@ -132,7 +132,7 @@ internal sealed class RemoteServer : IDisposable
         using var stream = new MemoryStream();
         var encoder = ImageCodecInfo.GetImageEncoders().First(x => x.MimeType == "image/jpeg");
         using var parameters = new EncoderParameters(1);
-        parameters.Param[0] = new EncoderParameter(Encoder.Quality, 55L);
+        parameters.Param[0] = new EncoderParameter(System.Drawing.Imaging.Encoder.Quality, 55L);
         bitmap.Save(stream, encoder, parameters);
         var payload = JsonSerializer.SerializeToUtf8Bytes(new
         {
