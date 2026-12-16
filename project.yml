@@ -1,4 +1,4 @@
-name: JARVIS
+name: CHATGPT-CONTROL
 options:
   bundleIdPrefix: com.mobinazimipour
   deploymentTarget:
@@ -15,9 +15,9 @@ targets:
       - path: JARVIS
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.mobinazimipour.jarvis
-        PRODUCT_NAME: JARVIS
-        INFOPLIST_KEY_CFBundleDisplayName: JARVIS
+        PRODUCT_BUNDLE_IDENTIFIER: com.mobinazimipour.chatgptcontrol
+        PRODUCT_NAME: CHATGPT CONTROL
+        INFOPLIST_KEY_CFBundleDisplayName: CHATGPT CONTROL
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         GENERATE_INFOPLIST_FILE: YES
         SWIFT_VERSION: "5.9"
