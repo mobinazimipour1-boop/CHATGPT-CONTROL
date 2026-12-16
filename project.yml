@@ -1,0 +1,23 @@
+name: JARVIS
+options:
+  bundleIdPrefix: com.mobinazimipour
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    TARGETED_DEVICE_FAMILY: "1"
+targets:
+  JARVIS:
+    type: application
+    platform: iOS
+    sources:
+      - path: JARVIS
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mobinazimipour.jarvis
+        PRODUCT_NAME: JARVIS
+        INFOPLIST_KEY_CFBundleDisplayName: JARVIS
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "5.9"
