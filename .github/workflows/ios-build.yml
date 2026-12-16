@@ -29,7 +29,7 @@ jobs:
       - name: Build for iOS Simulator
         run: |
           xcodebuild \
-            -project JARVIS.xcodeproj \
+            -project CHATGPT-CONTROL.xcodeproj \
             -scheme JARVIS \
             -sdk iphonesimulator \
             -configuration Debug \
