@@ -181,7 +181,7 @@ app.get("/callback", async (c) => {
 	// Return back to the MCP client a new token
 	const { redirectTo } = await c.env.OAUTH_PROVIDER.completeAuthorization({
 		metadata: {
-			label: name,
+			label: name ?? login,
 		},
 		// This will be available through getMcpAuthContext() in MCP handlers.
 		props: {
