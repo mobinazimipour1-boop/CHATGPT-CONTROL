@@ -1,81 +1,61 @@
-using System.Net;
-using System.Security.Cryptography;
-
 namespace ChatGPTControl.Windows;
 
 public sealed class MainForm : Form
 {
-    private readonly Label status = new() { AutoSize = true, Text = "وضعیت: متوقف" };
-    private readonly Label codeLabel = new() { AutoSize = true, Text = "کد جفت‌سازی: —", Font = new Font("Segoe UI", 13, FontStyle.Bold) };
-    private readonly CheckBox allowControl = new() { AutoSize = true, Text = "اجازهٔ کنترل موس و صفحه‌کلید از آیفون را می‌دهم" };
-    private readonly Button startButton = new() { Text = "شروع سرور محلی", AutoSize = true };
-    private readonly Button stopButton = new() { Text = "قطع فوری اتصال", AutoSize = true, Enabled = false };
-    private RemoteServer? server;
-    private string pairingCode = "";
+    private readonly Label status = new()
+    {
+        AutoSize = true,
+        Text = "وضعیت: برنامه اجرا شد",
+        Font = new Font("Segoe UI", 12, FontStyle.Bold)
+    };
 
     public MainForm()
     {
-        Text = "CHATGPT CONTROL — Windows Companion";
-        Width = 560;
-        Height = 270;
+        Text = "JARVIS — Windows Companion";
+        Width = 520;
+        Height = 260;
         StartPosition = FormStartPosition.CenterScreen;
         RightToLeft = RightToLeft.Yes;
         RightToLeftLayout = true;
 
-        var info = new Label
+        var heading = new Label
         {
-            AutoSize = false, Width = 500, Height = 58,
-            Text = "این برنامه فقط در شبکهٔ محلی کار می‌کند. کد جفت‌سازی را فقط در آیفون خود وارد کنید. کنترل فقط وقتی فعال است که این گزینه را روشن کرده باشید.",
+            AutoSize = true,
+            Text = "JARVIS برای ویندوز",
+            Font = new Font("Segoe UI", 18, FontStyle.Bold)
+        };
+
+        var explanation = new Label
+        {
+            AutoSize = false,
+            Width = 440,
+            Height = 90,
+            Text = "این نسخهٔ اولیه فقط پنجرهٔ برنامه و وضعیت اجرا را نمایش می‌دهد. " +
+                   "هیچ تصویر صفحه‌ای ضبط یا ارسال نمی‌کند، به موس و صفحه‌کلید دسترسی ندارد، " +
+                   "فرمان سیستمی اجرا نمی‌کند و در پس‌زمینه به اینترنت وصل نمی‌شود.",
             TextAlign = ContentAlignment.MiddleRight
         };
+
+        var closeButton = new Button
+        {
+            Text = "بستن برنامه",
+            AutoSize = true
+        };
+        closeButton.Click += (_, _) => Close();
+
         var layout = new FlowLayoutPanel
         {
-            Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown,
-            WrapContents = false, Padding = new Padding(18), AutoScroll = true
+            Dock = DockStyle.Fill,
+            FlowDirection = FlowDirection.TopDown,
+            WrapContents = false,
+            Padding = new Padding(20),
+            AutoScroll = true
         };
-        layout.Controls.Add(info);
+
+        layout.Controls.Add(heading);
         layout.Controls.Add(status);
-        layout.Controls.Add(codeLabel);
-        layout.Controls.Add(allowControl);
-        layout.Controls.Add(startButton);
-        layout.Controls.Add(stopButton);
+        layout.Controls.Add(explanation);
+        layout.Controls.Add(closeButton);
         Controls.Add(layout);
-
-        startButton.Click += async (_, _) => await StartServer();
-        stopButton.Click += (_, _) => StopServer();
-        allowControl.CheckedChanged += (_, _) => server?.SetControlAllowed(allowControl.Checked);
-        FormClosing += (_, _) => StopServer();
-    }
-
-    private async Task StartServer()
-    {
-        startButton.Enabled = false;
-        try
-        {
-            pairingCode = RandomNumberGenerator.GetInt32(100000, 999999).ToString();
-            server = new RemoteServer(pairingCode, allowControl.Checked, message =>
-                BeginInvoke(() => status.Text = "وضعیت: " + message));
-            await server.StartAsync();
-            codeLabel.Text = "کد جفت‌سازی: " + pairingCode;
-            status.Text = "وضعیت: آمادهٔ اتصال در شبکهٔ محلی (درگاه 8765)";
-            stopButton.Enabled = true;
-        }
-        catch (Exception ex)
-        {
-            status.Text = "خطا: " + ex.Message;
-            server = null;
-            startButton.Enabled = true;
-        }
-    }
-
-    private void StopServer()
-    {
-        server?.Dispose();
-        server = null;
-        pairingCode = "";
-        codeLabel.Text = "کد جفت‌سازی: —";
-        status.Text = "وضعیت: متوقف";
-        startButton.Enabled = true;
-        stopButton.Enabled = false;
     }
 }
