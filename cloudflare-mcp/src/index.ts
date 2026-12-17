@@ -1,4 +1,3 @@
-import { env } from "cloudflare:workers";
 import OAuthProvider from "@cloudflare/workers-oauth-provider";
 import { McpServer } from "@modelcontextprotocol/server";
 import { createMcpHandler, getMcpAuthContext } from "agents/mcp/server";
@@ -66,5 +65,5 @@ export default new OAuthProvider<Env>({
   clientRegistrationEndpoint: "/register",
   defaultHandler: GitHubHandler as any,
   tokenEndpoint: "/token",
-  resourceMetadata: { resource: env.MCP_RESOURCE }
+  resourceMetadata: { resource: "https://jarvis-mcp.jarvis11.workers.dev/mcp" }
 });
