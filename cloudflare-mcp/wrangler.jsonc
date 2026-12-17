@@ -4,18 +4,15 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-12-17",
   "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
   "vars": {
-    "MCP_RESOURCE": "https://jarvis-mcp.jarvis11.workers.dev/mcp"
+    "AUTH_SERVER_URL": "https://jarvis-auth.jarvis11.workers.dev",
+    "MCP_SERVER_URL": "https://jarvis-mcp.jarvis11.workers.dev/mcp"
   },
-  "kv_namespaces": [
-    { "binding": "OAUTH_KV", "id": "b804d409d54448c6a222bd828b6e9a93" }
-  ],
-  "observability": { "enabled": true },
-  "secrets": {
-    "required": [
-      "GITHUB_CLIENT_ID",
-      "GITHUB_CLIENT_SECRET",
-      "COOKIE_ENCRYPTION_KEY"
-    ]
-  }
+  "services": [
+    {
+      "binding": "AUTH_SERVER",
+      "service": "jarvis-auth"
+    }
+  ]
 }
