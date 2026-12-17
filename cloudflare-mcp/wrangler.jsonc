@@ -7,6 +7,9 @@
   "vars": {
     "MCP_RESOURCE": "https://jarvis-mcp.jarvis11.workers.dev/mcp"
   },
+  "kv_namespaces": [
+    { "binding": "OAUTH_KV", "id": "b804d409d54448c6a222bd828b6e9a93" }
+  ],
   "observability": { "enabled": true },
   "secrets": {
     "required": [
