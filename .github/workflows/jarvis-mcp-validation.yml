@@ -4,11 +4,13 @@ on:
   push:
     branches: [main]
     paths:
+      - "cloudflare-auth/**"
       - "cloudflare-mcp/**"
       - ".github/workflows/jarvis-mcp-validation.yml"
   pull_request:
     branches: [main]
     paths:
+      - "cloudflare-auth/**"
       - "cloudflare-mcp/**"
       - ".github/workflows/jarvis-mcp-validation.yml"
 
@@ -18,9 +20,13 @@ permissions:
 jobs:
   type-check:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [cloudflare-auth, cloudflare-mcp]
     defaults:
       run:
-        working-directory: cloudflare-mcp
+        working-directory: ${{ matrix.project }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
