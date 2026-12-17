@@ -1,0 +1,32 @@
+name: JARVIS MCP Validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "cloudflare-mcp/**"
+      - ".github/workflows/jarvis-mcp-validation.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "cloudflare-mcp/**"
+      - ".github/workflows/jarvis-mcp-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  type-check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cloudflare-mcp
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: cloudflare-mcp/package-lock.json
+      - run: npm install
+      - run: npm run type-check
