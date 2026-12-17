@@ -14,5 +14,17 @@
       "binding": "OAUTH_KV",
       "id": "b804d409d54448c6a222bd828b6e9a93"
     }
+  ],
+  "secrets_store_secrets": [
+    {
+      "binding": "GITHUB_CLIENT_ID",
+      "store_id": "f531d9f29df54f729c4a71f5a272bb1d",
+      "secret_name": "GITHUB_CLIENT_ID"
+    },
+    {
+      "binding": "GITHUB_CLIENT_SECRET",
+      "store_id": "f531d9f29df54f729c4a71f5a272bb1d",
+      "secret_name": "GITHUB_CLIENT_SECRET"
+    }
   ]
 }
