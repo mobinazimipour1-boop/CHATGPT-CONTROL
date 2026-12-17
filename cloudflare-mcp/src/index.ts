@@ -1,19 +1,32 @@
-import OAuthProvider from "@cloudflare/workers-oauth-provider";
+import {
+  OAuthResourceServer,
+  insufficientScope,
+  type AuthorizationServerBinding
+} from "@cloudflare/workers-oauth-provider";
 import { McpServer } from "@modelcontextprotocol/server";
 import { createMcpHandler, getMcpAuthContext } from "agents/mcp/server";
 import { z } from "zod";
-import { GitHubHandler } from "./github-handler";
 
-type UserProps = { login: string; name: string };
+interface AuthProps {
+  login: string;
+  name: string;
+}
+
+interface Env {
+  AUTH_SERVER: AuthorizationServerBinding<AuthProps>;
+}
+
+const AUTH_SERVER_URL = "https://jarvis-auth.jarvis11.workers.dev";
+const MCP_SERVER_URL = "https://jarvis-mcp.jarvis11.workers.dev/mcp";
 
 function createServer() {
-  const server = new McpServer({ name: "JARVIS Control", version: "0.2.0" });
-  const user = getMcpAuthContext()?.props as UserProps | undefined;
+  const server = new McpServer({ name: "JARVIS Control", version: "0.3.0" });
+  const user = getMcpAuthContext()?.props as AuthProps | undefined;
 
   server.registerTool(
     "jarvis_status",
     {
-      description: "Read-only status check for the JARVIS Cloudflare service. Does not access or control a computer.",
+      description: "Read-only JARVIS service status. This tool cannot access or control a computer.",
       inputSchema: z.object({})
     },
     async () => ({
@@ -28,7 +41,8 @@ function createServer() {
             computerControl: false,
             commandExecution: false,
             fileAccess: false,
-            screenCapture: false
+            screenCapture: false,
+            mouseAndKeyboard: false
           }
         })
       }]
@@ -39,11 +53,14 @@ function createServer() {
     server.registerTool(
       "jarvis_authenticated_account",
       {
-        description: "Show the GitHub account authorized for this JARVIS MCP connection.",
+        description: "Return the GitHub login that authenticated this JARVIS session.",
         inputSchema: z.object({})
       },
       async () => ({
-        content: [{ type: "text", text: `Authorized GitHub account: ${user.login}` }]
+        content: [{
+          type: "text",
+          text: `Authenticated GitHub account: ${user.login}`
+        }]
       })
     );
   }
@@ -52,18 +69,21 @@ function createServer() {
 }
 
 const mcpHandler = createMcpHandler(createServer);
-const apiHandler = {
-  fetch(request: Request, bindings: Env, ctx: ExecutionContext) {
-    return mcpHandler(request, bindings, ctx);
-  }
-} satisfies ExportedHandler<Env>;
 
-export default new OAuthProvider<Env>({
-  apiHandler,
-  apiRoute: "/mcp",
-  authorizeEndpoint: "/authorize",
-  clientRegistrationEndpoint: "/register",
-  defaultHandler: GitHubHandler as any,
-  tokenEndpoint: "/token",
-  resourceMetadata: { resource: "https://jarvis-mcp.jarvis11.workers.dev/mcp" }
+export default new OAuthResourceServer<Env, AuthProps>({
+  resourceMetadata: {
+    resource: MCP_SERVER_URL,
+    authorization_servers: [AUTH_SERVER_URL],
+    resource_name: "JARVIS Control"
+  },
+  requiredScopes: ["mcp:read"],
+  validateToken: (env) => env.AUTH_SERVER.validateToken,
+  handler: {
+    fetch(request, env, ctx) {
+      if (!ctx.auth.scope.includes("mcp:read")) {
+        return insufficientScope(ctx.auth, ["mcp:read"]);
+      }
+      return mcpHandler(request, env, ctx);
+    }
+  }
 });
