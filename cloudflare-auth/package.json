@@ -1,0 +1,17 @@
+{
+  "name": "jarvis-auth-worker",
+  "private": true,
+  "version": "0.3.0",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@cloudflare/workers-oauth-provider": "^1.4.2"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20260730.1",
+    "typescript": "^5.9.3",
+    "wrangler": "^4.115.0"
+  }
+}
