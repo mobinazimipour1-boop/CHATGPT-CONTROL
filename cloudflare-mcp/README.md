@@ -1,45 +1,71 @@
-# JARVIS authenticated MCP Worker
+# JARVIS Control — Cloudflare MCP
 
-This is a separate Cloudflare Worker project. It does not replace the already-running status Worker at `chatgpt-control.jarvis11.workers.dev`.
+This repository keeps the existing free status Worker and the authenticated MCP system separate.
 
-## What it exposes
+## Cloudflare Workers
 
-The MCP endpoint is:
+- Existing status Worker: `chatgpt-control.jarvis11.workers.dev` (do not replace this one).
+- Authorization Worker: project root `cloudflare-auth`, Worker name `jarvis-auth`.
+- MCP resource Worker: project root `cloudflare-mcp`, Worker name `jarvis-mcp`.
 
-`https://jarvis-mcp.jarvis11.workers.dev/mcp`
+The authorization Worker uses Cloudflare Workers OAuth Provider and the KV namespace binding already configured in `cloudflare-auth/wrangler.jsonc`. The MCP Worker validates tokens through a Cloudflare Service Binding to `jarvis-auth`.
 
-It uses Cloudflare's OAuth Provider with GitHub sign-in. Only the GitHub account `mobinazimipour1-boop` is allowed. The consent screen asks the MCP client for approval.
+## What the MCP tools do
 
-The only MCP tools in this initial version are read-only:
-- `jarvis_status`: reports service status and confirms that PC control, command execution, file access, and screen capture are disabled.
-- `jarvis_authenticated_account`: reports the authorized GitHub username.
+The first version is intentionally read-only:
+- `jarvis_status` — report service status.
+- `jarvis_authenticated_account` — report the GitHub login used for authentication.
 
-No Windows commands, screenshots, files, mouse, or keyboard are exposed.
+It does not expose computer control, command execution, local-file access, screenshots, mouse or keyboard control.
 
-## Cloudflare setup required before deployment
+## Configure a GitHub OAuth App
 
-1. In Cloudflare, open **Storage & databases → Workers KV** and create a namespace named `JARVIS_OAUTH`.
-2. Copy the namespace ID. It is an identifier, not a secret. Add this binding to `wrangler.jsonc` and send the ID to the project maintainer so the config can be completed:
+An adult account owner should help create the OAuth App in GitHub.
 
-```json
-"kv_namespaces": [
-  { "binding": "OAUTH_KV", "id": "PASTE_NAMESPACE_ID_HERE" }
-]
-```
+- Homepage URL: `https://jarvis-auth.jarvis11.workers.dev`
+- Authorization callback URL: `https://jarvis-auth.jarvis11.workers.dev/callback`
+- Requested GitHub scope: `read:user`
 
-3. Create a GitHub OAuth App with:
-   - Homepage URL: `https://jarvis-mcp.jarvis11.workers.dev`
-   - Authorization callback URL: `https://jarvis-mcp.jarvis11.workers.dev/callback`
-   - The app requests only the `read:user` scope.
-4. Connect this repository to a **new** Cloudflare Worker project. Set the project root/path to `cloudflare-mcp`, keep the build command empty, and use `npx wrangler deploy` as the deploy command. Name the Worker `jarvis-mcp`.
-5. In that Worker’s **Settings → Variables and Secrets**, add the following as **Secrets**, never as plain variables:
-   - `GITHUB_CLIENT_ID`
-   - `GITHUB_CLIENT_SECRET`
-   - `COOKIE_ENCRYPTION_KEY` (use a unique random value; never share it in chat or commit it)
-6. Deploy again after the KV binding and secrets are configured.
+The authorization code only accepts the GitHub login `mobinazimipour1-boop`.
 
-Do not paste any OAuth secret, cookie key, token, or password into chat or GitHub source files. A parent/guardian should assist with account security settings.
+In Cloudflare, open the `jarvis-auth` Worker → Settings → Variables and Secrets:
+- Add `GITHUB_CLIENT_ID` as a variable.
+- Add `GITHUB_CLIENT_SECRET` as a Secret.
 
-## Plan limitation
+Never place the client secret in source code, GitHub commits, or chat. Do not send it to anyone. Have a parent or guardian help with account and secret settings.
 
-A custom MCP endpoint can be tested with an OAuth-capable MCP client such as Cloudflare's MCP Playground or MCP Inspector. OpenAI's current help documentation says custom MCP connections in ChatGPT are available to Business and Enterprise/Edu workspaces; they are not listed as available on the Free plan.
+## Deploy in this order
+
+### 1. Authorization Worker
+
+Connect this same GitHub repository to a **new** Cloudflare Worker project:
+- Worker name: `jarvis-auth`
+- Branch: `main`
+- Root directory / Path: `cloudflare-auth`
+- Build command: leave empty
+- Deploy command: `npm run deploy`
+- Preview builds: disabled for the first setup
+
+Deploy it, then add the two GitHub OAuth settings above.
+
+### 2. MCP resource Worker
+
+Create a second Cloudflare Worker project from the same repository:
+- Worker name: `jarvis-mcp`
+- Branch: `main`
+- Root directory / Path: `cloudflare-mcp`
+- Build command: leave empty
+- Deploy command: `npm run deploy`
+- Preview builds: disabled for the first setup
+
+The `wrangler.jsonc` already defines the service binding to `jarvis-auth`. Deploy the authorization Worker first so this binding can resolve.
+
+The URLs are:
+- Authorization issuer: `https://jarvis-auth.jarvis11.workers.dev`
+- MCP endpoint: `https://jarvis-mcp.jarvis11.workers.dev/mcp`
+
+Cloudflare Workers Builds supports an empty build command when there is no separate compilation step, and uses the project's Wrangler version for deployment. See the [Workers Builds configuration docs](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/).
+
+## ChatGPT plan note
+
+An MCP server can be tested using a compatible MCP client. OpenAI's current help documentation lists custom MCP connections for ChatGPT Business and Enterprise/Edu workspaces; they are not listed for the Free plan. See [OpenAI's custom MCP connection guide](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt).
