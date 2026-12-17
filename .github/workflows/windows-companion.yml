@@ -19,6 +19,9 @@ permissions:
 jobs:
   build-windows:
     runs-on: windows-latest
+    env:
+      WINDOWS_CERTIFICATE_BASE64: ${{ secrets.WINDOWS_CERTIFICATE_BASE64 }}
+      WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -28,6 +31,36 @@ jobs:
           dotnet-version: "8.0.x"
       - name: Build Windows companion
         run: dotnet publish WindowsCompanion/ChatGPTControl.Windows.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish
+      - name: Sign executable with trusted code-signing certificate
+        if: ${{ env.WINDOWS_CERTIFICATE_BASE64 != '' && env.WINDOWS_CERTIFICATE_PASSWORD != '' }}
+        shell: pwsh
+        run: |
+          $certificatePath = Join-Path $env:RUNNER_TEMP "jarvis-code-signing.pfx"
+          try {
+            [IO.File]::WriteAllBytes($certificatePath, [Convert]::FromBase64String($env:WINDOWS_CERTIFICATE_BASE64))
+            $sdkBin = Join-Path "${env:ProgramFiles(x86)}" "Windows Kits\10\bin"
+            $signTool = Get-ChildItem $sdkBin -Filter signtool.exe -Recurse -ErrorAction Stop |
+              Where-Object { $_.FullName -match '\\x64\\signtool\.exe$' } |
+              Sort-Object FullName -Descending |
+              Select-Object -First 1
+            if (-not $signTool) { throw "Windows SDK SignTool was not found." }
+
+            $executables = Get-ChildItem "publish" -Filter "*.exe" -File -Recurse
+            if (-not $executables) { throw "No executable was found to sign." }
+
+            foreach ($file in $executables) {
+              & $signTool.FullName sign /fd SHA256 /td SHA256 /tr "http://timestamp.digicert.com" /f $certificatePath /p $env:WINDOWS_CERTIFICATE_PASSWORD $file.FullName
+              if ($LASTEXITCODE -ne 0) { throw "Signing failed for $($file.Name)." }
+              & $signTool.FullName verify /pa /v $file.FullName
+              if ($LASTEXITCODE -ne 0) { throw "Signature verification failed for $($file.Name)." }
+            }
+          }
+          finally {
+            if (Test-Path $certificatePath) { Remove-Item $certificatePath -Force }
+          }
+      - name: Explain unsigned build when no signing certificate is configured
+        if: ${{ env.WINDOWS_CERTIFICATE_BASE64 == '' || env.WINDOWS_CERTIFICATE_PASSWORD == '' }}
+        run: echo "No code-signing certificate is configured. The EXE will be unsigned and Windows SmartScreen may show a warning."
       - name: Upload Windows installer files
         uses: actions/upload-artifact@v4
         with:
