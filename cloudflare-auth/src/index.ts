@@ -8,8 +8,8 @@ import { WorkerEntrypoint } from "cloudflare:workers";
 
 interface Env {
   OAUTH_KV: KVNamespace;
-  GITHUB_CLIENT_ID: string;
-  GITHUB_CLIENT_SECRET: string;
+  GITHUB_CLIENT_ID: SecretsStoreSecret;
+  GITHUB_CLIENT_SECRET: SecretsStoreSecret;
 }
 
 interface GitHubTokenResponse {
@@ -123,6 +123,7 @@ function githubAuthorizeUrl(state: string, challenge: string, clientId: string):
 async function handleAuthorize(request: Request, env: Env): Promise<Response> {
   const oauth = authorizationServer.getOAuthApi(env);
   const url = new URL(request.url);
+  const githubClientId = await env.GITHUB_CLIENT_ID.get();
 
   try {
     if (request.method === "GET") {
@@ -153,7 +154,7 @@ async function handleAuthorize(request: Request, env: Env): Promise<Response> {
         headers: approved.headers
       });
       const challenge = await makeCodeChallenge(verifier);
-      headers.set("location", githubAuthorizeUrl(state, challenge, env.GITHUB_CLIENT_ID));
+      headers.set("location", githubAuthorizeUrl(state, challenge, githubClientId));
       return new Response(null, { status: 302, headers });
     }
 
@@ -185,6 +186,8 @@ async function handleCallback(request: Request, env: Env): Promise<Response> {
 
   const code = url.searchParams.get("code");
   if (!code) return htmlError("کد ورود از GitHub دریافت نشد.", 400);
+  const githubClientId = await env.GITHUB_CLIENT_ID.get();
+  const githubClientSecret = await env.GITHUB_CLIENT_SECRET.get();
 
   const tokenResponse = await fetch("https://github.com/login/oauth/access_token", {
     method: "POST",
@@ -193,8 +196,8 @@ async function handleCallback(request: Request, env: Env): Promise<Response> {
       "accept": "application/json"
     },
     body: JSON.stringify({
-      client_id: env.GITHUB_CLIENT_ID,
-      client_secret: env.GITHUB_CLIENT_SECRET,
+      client_id: githubClientId,
+      client_secret: githubClientSecret,
       code,
       redirect_uri: GITHUB_CALLBACK,
       code_verifier: resumed.data.verifier
