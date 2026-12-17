@@ -27,3 +27,27 @@ open CHATGPT-CONTROL.xcodeproj
 با هر Push به شاخهٔ `main`، GitHub Actions پروژه را روی macOS برای iOS Simulator می‌سازد.
 
 ساخت موفق برای شبیه‌ساز به معنی آماده بودن فایل نصب روی iPhone واقعی نیست؛ نصب روی دستگاه واقعی به امضای معتبر اپل نیاز دارد.
+
+## سرویس وب JARVIS روی Render
+
+یک backend پایه و مستقل در پوشهٔ `server/` اضافه شده است. این سرویس با Node.js و بدون وابستگی خارجی اجرا می‌شود و Dockerfile ریشهٔ مخزن برای استقرار آن در Render استفاده می‌شود.
+
+مسیرهای آزمایشی:
+- `GET /` — پیام وضعیت سرویس
+- `GET /healthz` — بررسی سلامت برای Render
+- `GET /api/status` — وضعیت سرویس و یکپارچه‌سازی‌ها
+- `POST /api/command` — فعلاً عمداً غیرفعال است و هیچ فرمانی اجرا نمی‌کند.
+
+### استقرار در Render
+- نوع سرویس: Web Service
+- مخزن: `mobinazimipour1-boop/CHATGPT-CONTROL`
+- شاخه: `main`
+- Runtime: Docker
+- Root Directory: خالی
+- Dockerfile Path: `./Dockerfile`
+- Docker Build Context Directory: `.`
+- Docker Command و Pre-Deploy Command: خالی
+- Health Check Path: `/healthz`
+- Compute: Free
+
+**محدودیت فعلی:** این backend هنوز به ChatGPT، اپ iOS یا Windows Companion متصل نیست. کنترل از راه دور رایانه، اجرای فرمان‌ها، دریافت تصویر صفحه و APIهای دارای دسترسی کاربری هنوز پیاده‌سازی نشده‌اند. هیچ کلید یا رمز محرمانه‌ای را داخل کد یا مخزن قرار ندهید.
