@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "jarvis-mcp",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-17",
+  "compatibility_flags": ["nodejs_compat"],
+  "vars": {
+    "MCP_RESOURCE": "https://jarvis-mcp.jarvis11.workers.dev/mcp"
+  },
+  "observability": { "enabled": true },
+  "secrets": {
+    "required": [
+      "GITHUB_CLIENT_ID",
+      "GITHUB_CLIENT_SECRET",
+      "COOKIE_ENCRYPTION_KEY"
+    ]
+  }
+}
