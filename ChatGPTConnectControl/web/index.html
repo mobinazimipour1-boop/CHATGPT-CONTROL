@@ -1,14 +1,31 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="refresh" content="0;url=pair.html">
-<title>ChatGPT Connect &amp; Control</title>
-</head>
-<body>
-<p>در حال باز کردن صفحهٔ جفت‌سازی گوشی…</p>
-<p><a href="pair.html">اگر صفحه باز نشد، اینجا بزنید.</a></p>
-<script>location.replace(new URL('pair.html', location.href).href);</script>
-</body>
-</html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CHATGPT-CONTROL | پنل ورود و اتصال</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#e5e7eb;font-family:Tahoma,Arial,sans-serif;padding:24px}
+main{max-width:620px;margin:6vh auto;background:#111c30;border:1px solid #263650;border-radius:18px;padding:24px}
+h1{font-size:23px;margin-top:0}p{line-height:1.9;color:#b9c5d8}.device{border:1px solid #30415d;border-radius:14px;padding:16px;margin:18px 0}
+input,button{font:inherit;border-radius:10px;padding:12px;border:1px solid #40516d}input{width:100%;background:#0b1220;color:white;margin:10px 0}button{background:#2563eb;color:white;border:0;cursor:pointer;margin:6px 0}button:disabled{opacity:.5}#status{white-space:pre-wrap;background:#0b1220;border-radius:10px;padding:12px;min-height:48px;color:#cbd5e1}.muted{font-size:13px;color:#94a3b8}
+</style></head>
+<body><main>
+<h1>ChatGPT Connect &amp; Control</h1>
+<p>اتصال امن گوشی به پنل با کد یک‌بارمصرف و تأیید روی خود گوشی انجام می‌شود.</p>
+<section class="device"><b>دستگاه</b><p>Samsung Galaxy A17</p><label for="pairCode">کد ۸ کاراکتری که داخل اپ گوشی نمایش داده می‌شود</label><input id="pairCode" maxlength="8" autocomplete="one-time-code" placeholder="مثلاً AB23CD45" dir="ltr"><button id="pairBtn">درخواست اتصال</button></section>
+<section class="device"><b>کنترل‌های مجاز</b><p>پس از تأیید اتصال روی گوشی، می‌توان درخواست بازکردن تنظیمات گوشی را فرستاد. خود اپ باید آن را روی گوشی تأیید کند.</p><button id="statusBtn" disabled>بررسی وضعیت</button><button id="settingsBtn" disabled>درخواست بازکردن تنظیمات</button></section>
+<div id="status" role="status">هنوز دستگاهی جفت نشده است.</div>
+<p class="muted">این پنل به فایل‌ها، دوربین، میکروفون یا صفحه گوشی دسترسی پنهانی ندارد. اشتراک صفحه در نسخه فعلی فعال نیست.</p>
+</main>
+<script>
+const API='https://chatgpt-connect-control-bridge.jarvis11.workers.dev';
+const $=id=>document.getElementById(id);let ownerToken=sessionStorage.getItem('c3_owner')||'';
+function say(t){$('status').textContent=t}
+async function api(path,opts={}){const h={'content-type':'application/json',...(opts.headers||{})};if(ownerToken)h.authorization='Bearer '+ownerToken;const r=await fetch(API+path,{...opts,headers:h});const d=await r.json();if(!r.ok)throw new Error(d.error||'خطای ارتباط');return d}
+function enable(){const ok=!!ownerToken;$('statusBtn').disabled=!ok;$('settingsBtn').disabled=!ok}
+enable();
+$('pairBtn').onclick=async()=>{const code=$('pairCode').value.trim().toUpperCase();if(!/^[A-HJ-NP-Z2-9]{8}$/.test(code)){say('کد باید ۸ کاراکتر باشد.');return}
+$('pairBtn').disabled=true;try{const claim=await api('/api/pair/claim',{method:'POST',body:JSON.stringify({code})});say('درخواست به گوشی فرستاده شد. اپ گوشی را باز کن و اتصال را تأیید کن…');for(let i=0;i<150;i++){await new Promise(r=>setTimeout(r,2000));const result=await api('/api/pair/result?claimId='+encodeURIComponent(claim.claimId));if(result.approved){ownerToken=result.ownerToken;sessionStorage.setItem('c3_owner',ownerToken);enable();say('گوشی با موفقیت جفت شد.');return}}say('زمان تأیید تمام شد؛ دوباره کد بساز.')}catch(e){say(e.message)}finally{$('pairBtn').disabled=false}};
+$('statusBtn').onclick=async()=>{try{const d=await api('/api/device/status');say('دستگاه: '+d.deviceName+'\nوضعیت آنلاین: '+(d.online?'بله':'هنوز اپ به سرور پیام نداده')+'\nجفت‌شده: '+(d.paired?'بله':'خیر'))}catch(e){say(e.message)}};
+$('settingsBtn').onclick=async()=>{try{const d=await api('/api/device/commands',{method:'POST',body:JSON.stringify({command:'open_settings'})});say('درخواست فرستاده شد. برای اجرا باید روی گوشی تأیید شود. شناسه: '+d.commandId)}catch(e){say(e.message)}};
+</script></body></html>
