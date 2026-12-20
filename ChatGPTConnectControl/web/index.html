@@ -2,20 +2,28 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CHATGPT-CONTROL | پنل ورود و اتصال</title>
+<title>CHATGPT-CONTROL | HEROBRINE MODE</title>
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#e5e7eb;font-family:Tahoma,Arial,sans-serif;padding:24px}
 main{max-width:620px;margin:6vh auto;background:#111c30;border:1px solid #263650;border-radius:18px;padding:24px}
 h1{font-size:23px;margin-top:0}p{line-height:1.9;color:#b9c5d8}.device{border:1px solid #30415d;border-radius:14px;padding:16px;margin:18px 0}
-input,button{font:inherit;border-radius:10px;padding:12px;border:1px solid #40516d}input{width:100%;background:#0b1220;color:white;margin:10px 0}button{background:#2563eb;color:white;border:0;cursor:pointer;margin:6px 0}button:disabled{opacity:.5}#status{white-space:pre-wrap;background:#0b1220;border-radius:10px;padding:12px;min-height:48px;color:#cbd5e1}.muted{font-size:13px;color:#94a3b8}
+input,button{font:inherit;border-radius:10px;padding:12px;border:1px solid #40516d}input{width:100%;background:#0b1220;color:white;margin:10px 0}button{background:#2563eb;color:white;border:0;cursor:pointer;margin:6px 0}button:disabled{opacity:.5}#status{white-space:pre-wrap;background:#0b1220;border-radius:10px;padding:12px;min-height:48px;color:#cbd5e1}.muted{font-size:13px;color:#94a3b8}a{color:#86efac}
+#intro{position:fixed;inset:0;z-index:10;background:radial-gradient(circle,#102719 0,#030705 68%);display:grid;place-items:center;text-align:center;transition:opacity .7s}
+#intro.hide{opacity:0;pointer-events:none}.introbox{width:min(90%,520px);padding:30px;border:1px solid #24643b;border-radius:18px;box-shadow:0 0 45px #00ff5530}
+.eye{font-size:64px;animation:pulse 1.4s infinite;text-shadow:0 0 24px #8affaa}.glitch{font: bold 22px monospace;color:#9cffb1;letter-spacing:2px;animation:flicker 1.8s infinite}
+.track{height:7px;background:#183322;border-radius:9px;overflow:hidden;margin:22px 0}.bar{height:100%;width:30%;background:#6cff91;box-shadow:0 0 15px #55ff88;animation:load 2.4s ease-in-out infinite}
+@keyframes load{0%{transform:translateX(350%)}100%{transform:translateX(-350%)}}@keyframes pulse{50%{opacity:.25;transform:scale(.94)}}@keyframes flicker{0%,94%,100%{opacity:1}95%{opacity:.25}97%{opacity:.7}}
 </style></head>
-<body><main>
+<body>
+<div id="intro"><div class="introbox"><div class="eye">👁</div><div class="glitch">NULL HAS JOINED…</div><p id="introText">HEROBRINE IS WATCHING THE PANEL</p><div class="track"><div class="bar"></div></div><small>INITIALIZING CHATGPT-CONTROL</small></div></div>
+<main>
 <h1>ChatGPT Connect &amp; Control</h1>
 <p>اتصال امن گوشی به پنل با کد یک‌بارمصرف و تأیید روی خود گوشی انجام می‌شود.</p>
 <section class="device"><b>دستگاه</b><p>Samsung Galaxy A17</p><label for="pairCode">کد ۸ کاراکتری که داخل اپ گوشی نمایش داده می‌شود</label><input id="pairCode" maxlength="8" autocomplete="one-time-code" placeholder="مثلاً AB23CD45" dir="ltr"><button id="pairBtn">درخواست اتصال</button></section>
 <section class="device"><b>کنترل‌های مجاز</b><p>پس از تأیید اتصال روی گوشی، می‌توان درخواست بازکردن تنظیمات گوشی را فرستاد. خود اپ باید آن را روی گوشی تأیید کند.</p><button id="statusBtn" disabled>بررسی وضعیت</button><button id="settingsBtn" disabled>درخواست بازکردن تنظیمات</button></section>
 <div id="status" role="status">هنوز دستگاهی جفت نشده است.</div>
 <p class="muted">این پنل به فایل‌ها، دوربین، میکروفون یا صفحه گوشی دسترسی پنهانی ندارد. اشتراک صفحه در نسخه فعلی فعال نیست.</p>
+<p><a href="./herobrine-admin.html">👁 ورود به پنل مدیریت HEROBRINE</a></p>
 </main>
 <script>
 const API='https://chatgpt-connect-control-bridge.jarvis11.workers.dev';
@@ -28,4 +36,5 @@ $('pairBtn').onclick=async()=>{const code=$('pairCode').value.trim().toUpperCase
 $('pairBtn').disabled=true;try{const claim=await api('/api/pair/claim',{method:'POST',body:JSON.stringify({code})});say('درخواست به گوشی فرستاده شد. اپ گوشی را باز کن و اتصال را تأیید کن…');for(let i=0;i<150;i++){await new Promise(r=>setTimeout(r,2000));const result=await api('/api/pair/result?claimId='+encodeURIComponent(claim.claimId));if(result.approved){ownerToken=result.ownerToken;sessionStorage.setItem('c3_owner',ownerToken);enable();say('گوشی با موفقیت جفت شد.');return}}say('زمان تأیید تمام شد؛ دوباره کد بساز.')}catch(e){say(e.message)}finally{$('pairBtn').disabled=false}};
 $('statusBtn').onclick=async()=>{try{const d=await api('/api/device/status');say('دستگاه: '+d.deviceName+'\nوضعیت آنلاین: '+(d.online?'بله':'هنوز اپ به سرور پیام نداده')+'\nجفت‌شده: '+(d.paired?'بله':'خیر'))}catch(e){say(e.message)}};
 $('settingsBtn').onclick=async()=>{try{const d=await api('/api/device/commands',{method:'POST',body:JSON.stringify({command:'open_settings'})});say('درخواست فرستاده شد. برای اجرا باید روی گوشی تأیید شود. شناسه: '+d.commandId)}catch(e){say(e.message)}};
+(async()=>{const t=$('introText');try{const r=await fetch(API+'/health',{cache:'no-store'});if(r.ok){t.textContent='NULL BRIDGE DETECTED…';}else{t.textContent='THE VOID IS RESPONDING SLOWLY…'}}catch(e){t.textContent='BRIDGE NOT REACHABLE — PANEL WILL STILL OPEN';}setTimeout(()=>$('intro').classList.add('hide'),2600)})();
 </script></body></html>
