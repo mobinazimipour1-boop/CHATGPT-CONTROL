@@ -1,60 +1,14 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101827">
-  <title>ChatGPT Connect &amp; Control</title>
-  <style>
-    :root{color-scheme:dark;font-family:Tahoma,system-ui,sans-serif;background:#0b1220;color:#e8eef8}
-    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px}
-    main{width:min(620px,100%);background:#121d30;border:1px solid #293953;border-radius:22px;padding:24px;box-shadow:0 20px 60px #0005}
-    h1{font-size:clamp(1.45rem,5vw,2rem);margin:0 0 8px}p{color:#b8c5d8;line-height:1.8}
-    .status,.device{display:flex;align-items:center;gap:12px;padding:15px;border-radius:14px;background:#1a2940;margin:18px 0}
-    .dot{width:10px;height:10px;flex:none;border-radius:50%;background:#e5ad4b}
-    .phone{font-size:28px}.device-info{flex:1}.device-info strong{display:block}.muted{font-size:13px;color:#9eacc1;margin-top:5px}
-    button{border:0;border-radius:12px;padding:13px 18px;font:inherit;font-weight:650;background:#3978df;color:white;cursor:pointer}
-    button.secondary{background:#263750}button:focus-visible{outline:3px solid #9cc4ff;outline-offset:3px}
-    .notice{border:1px solid #66512a;background:#342b1a;border-radius:12px;padding:13px;color:#f1d8a6;line-height:1.7}
-    dialog{max-width:480px;width:calc(100% - 32px);border:1px solid #39506f;border-radius:18px;background:#121d30;color:#e8eef8;padding:22px}
-    dialog::backdrop{background:#0009}dialog h2{margin-top:0} .actions{display:flex;gap:10px;flex-wrap:wrap}
-    small{display:block;color:#9eacc1;margin-top:18px;line-height:1.7}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="refresh" content="0;url=pair.html">
+<title>ChatGPT Connect &amp; Control</title>
 </head>
 <body>
-  <main>
-    <h1>ChatGPT Connect &amp; Control</h1>
-    <p>پنل اتصال امن گوشی اندرویدی به سرور JARVIS</p>
-    <div class="status"><span class="dot" aria-hidden="true"></span><strong id="status">هنوز گوشی متصل نشده است</strong></div>
-    <h2>دستگاه‌ها</h2>
-    <section class="device" aria-label="گوشی موردنظر">
-      <span class="phone" aria-hidden="true">📱</span>
-      <div class="device-info">
-        <strong>Samsung Galaxy A17</strong>
-        <div class="muted">دستگاه موردنظر · در انتظار نصب و جفت‌سازی اپ</div>
-      </div>
-      <span class="dot" aria-label="آفلاین"></span>
-    </section>
-    <div class="actions">
-      <button id="addPhone" type="button">افزودن گوشی</button>
-      <button class="secondary" id="refresh" type="button">بررسی وضعیت</button>
-    </div>
-    <p class="notice" id="notice" role="status">این نسخه فقط پنل اولیه است. اتصال واقعی تا زمان آماده‌شدن اپ اندروید و API امن Cloudflare برقرار نمی‌شود.</p>
-    <small>حریم خصوصی: اشتراک‌گذاری صفحه فقط با پنجرهٔ اجازهٔ رسمی اندروید؛ هر فرمان باید روی گوشی تأیید شود. این پنل دسترسی مخفی یا کنترل خودکار ندارد.</small>
-  </main>
-  <dialog id="pairDialog">
-    <h2>افزودن Samsung Galaxy A17</h2>
-    <p>برای جفت‌سازی واقعی، ابتدا باید اپ ChatGPT Connect &amp; Control روی گوشی نصب شود. سپس اپ و سرور Cloudflare با کد یک‌بارمصرف و تأیید روی خود گوشی جفت می‌شوند.</p>
-    <p class="notice">فعلاً فایل نصب و سرویس جفت‌سازی آماده نیست؛ بنابراین این دکمه اتصال واقعی ایجاد نمی‌کند.</p>
-    <div class="actions"><button id="closeDialog" type="button">متوجه شدم</button></div>
-  </dialog>
-  <script>
-    const dialog = document.getElementById('pairDialog');
-    document.getElementById('addPhone').addEventListener('click', () => dialog.showModal());
-    document.getElementById('closeDialog').addEventListener('click', () => dialog.close());
-    document.getElementById('refresh').addEventListener('click', () => {
-      document.getElementById('notice').textContent = 'وضعیت بررسی شد: هنوز هیچ اپ اندرویدی به سرور جفت نشده است.';
-    });
-  </script>
+<p>در حال باز کردن صفحهٔ جفت‌سازی گوشی…</p>
+<p><a href="pair.html">اگر صفحه باز نشد، اینجا بزنید.</a></p>
+<script>location.replace(new URL('pair.html', location.href).href);</script>
 </body>
 </html>
