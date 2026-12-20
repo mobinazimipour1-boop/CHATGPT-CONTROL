@@ -4,6 +4,8 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import android.view.Gravity
 import android.widget.Button
@@ -21,6 +23,26 @@ class MainActivity : Activity() {
     private lateinit var status: TextView
     private lateinit var codeView: TextView
     private var claimId: String? = null
+    private val heartbeatHandler = Handler(Looper.getMainLooper())
+    private val heartbeatTask = object : Runnable {
+        override fun run() {
+            thread {
+                try { request("/api/device/heartbeat", "POST", JSONObject()) } catch (_: Exception) { }
+            }
+            heartbeatHandler.postDelayed(this, 30_000)
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        heartbeatHandler.removeCallbacks(heartbeatTask)
+        heartbeatTask.run()
+    }
+
+    override fun onPause() {
+        heartbeatHandler.removeCallbacks(heartbeatTask)
+        super.onPause()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -142,7 +164,7 @@ class MainActivity : Activity() {
             .setPositiveButton("تأیید") { _, _ ->
                 onWorker({
                     request("/api/pair/approve", "POST", JSONObject().put("claimId", id))
-                    "اتصال تأیید شد. به پنل سایت برگرد."
+                    "اتصال تأیید شد. برنامه را باز نگه دار و به پنل سایت برگرد."
                 }) { status.text = it }
             }.show()
     }
