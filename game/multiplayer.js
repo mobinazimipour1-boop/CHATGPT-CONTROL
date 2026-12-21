@@ -15,6 +15,7 @@
   function setOnlineMode(enabled) {
     $("soloActions").hidden = enabled;
     $("onlineActions").hidden = !enabled;
+    $("onlineActions").hidden = !enabled;
     document.body.classList.toggle("online-mode", enabled);
   }
   function connect(code, playerRole) {
