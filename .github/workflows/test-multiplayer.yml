@@ -41,8 +41,8 @@ jobs:
           });
           const doom = await connect("doom");
           const avengers = await connect("avengers");
-          const waitForState = (ws, predicate) => new Promise((resolve, reject) => {
-            const timer = setTimeout(() => reject(new Error("State broadcast timeout")), 10000);
+          const waitForState = (ws, predicate, label = "state") => new Promise((resolve, reject) => {
+            const timer = setTimeout(() => reject(new Error(label + " broadcast timeout")), 10000);
             const handler = event => {
               try {
                 const packet = JSON.parse(event.data);
@@ -52,17 +52,17 @@ jobs:
             ws.addEventListener("message", handler);
           });
           const expected = state => state.teamHp === 130 && state.turn === "avengers";
-          const doomState = waitForState(doom, expected);
-          const avengersState = waitForState(avengers, expected);
+          const doomState = waitForState(doom, expected, "initial Doom state");
+          const avengersState = waitForState(avengers, expected, "initial Avengers state");
           doom.send(JSON.stringify({ type: "action", action: "attack" }));
           const [a, b] = await Promise.all([doomState, avengersState]);
           if (!expected(a) || !expected(b)) throw new Error("Turn synchronization failed");
 
-          const disconnected = waitForState(avengers, state => state.players.doom === false);
+          const disconnected = waitForState(avengers, state => state.players.doom === false, "disconnect cleanup");
           doom.close();
           await disconnected;
+          const rejoined = waitForState(avengers, state => state.players.doom === true, "same-code reconnect");
           const doomAgain = await connect("doom");
-          const rejoined = waitForState(avengers, state => state.players.doom === true);
           await rejoined;
 
           const heartbeat = new Promise((resolve, reject) => {
