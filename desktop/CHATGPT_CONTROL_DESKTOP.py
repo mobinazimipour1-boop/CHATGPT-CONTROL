@@ -32,9 +32,17 @@ class ControlApp:
 
         row = tk.Frame(root)
         row.pack(fill="x", padx=22, pady=8)
-        tk.Button(row, text="Open browser", command=self.open_browser, width=18).pack(side="left", padx=5)
+        tk.Button(row, text="Open website", command=self.open_browser, width=18).pack(side="left", padx=5)
         tk.Button(row, text="Choose folder", command=self.choose_folder, width=18).pack(side="left", padx=5)
         tk.Button(row, text="Refresh file list", command=self.refresh_files, width=18).pack(side="left", padx=5)
+
+        url_row = tk.Frame(root)
+        url_row.pack(fill="x", padx=27, pady=(4, 8))
+        tk.Label(url_row, text="Website address:").pack(side="left", padx=(0, 8))
+        self.url_entry = tk.Entry(url_row, font=("Segoe UI", 10))
+        self.url_entry.pack(side="left", fill="x", expand=True, padx=4)
+        self.url_entry.insert(0, "https://example.com")
+        self.url_entry.bind("<Return>", lambda _event: self.open_browser())
 
         self.folder_label = tk.Label(root, text="Folder: not selected", anchor="w")
         self.folder_label.pack(fill="x", padx=28, pady=(5, 2))
@@ -91,8 +99,19 @@ class ControlApp:
                               else "Status: Ready • Nothing runs in the background")
 
     def open_browser(self):
-        webbrowser.open("https://www.microsoft.com/edge")
-        self.status.configure(text="Status: Opened the Edge website in your default browser")
+        address = self.url_entry.get().strip()
+        if not address:
+            messagebox.showwarning("Website address", "Enter a website address first.")
+            return
+        if "://" not in address:
+            address = "https://" + address
+        from urllib.parse import urlparse
+        parsed = urlparse(address)
+        if parsed.scheme not in ("http", "https") or not parsed.netloc or " " in address:
+            messagebox.showerror("Invalid address", "Enter a valid website address beginning with http:// or https://")
+            return
+        webbrowser.open(address)
+        self.status.configure(text=f"Status: Opened {address} in your default browser")
 
     def choose_folder(self):
         selected = filedialog.askdirectory(title="Choose a folder to list")
