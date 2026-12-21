@@ -15,5 +15,16 @@ document.querySelectorAll("[data-action]").forEach(b=>b.addEventListener("click"
 $("restart").addEventListener("click",fresh);fresh();
 let promptEvent;$("install").addEventListener("click",async()=>{if(promptEvent){promptEvent.prompt();await promptEvent.userChoice;promptEvent=null;$("install").hidden=true;}});
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();promptEvent=e;$("install").hidden=false;});
+window.addEventListener("online-game-state", event => {
+  const s = event.detail;
+  state = { doom: s.doomHp, team: s.teamHp, energy: s.energy, shield: s.doomShield, over: s.over };
+  $("log").innerHTML = "";
+  (s.log || []).forEach(message => {
+    const p = document.createElement("p");
+    p.textContent = message;
+    $("log").appendChild(p);
+  });
+  render();
+});
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 })();
