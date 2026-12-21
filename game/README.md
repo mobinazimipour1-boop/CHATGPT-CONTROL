@@ -25,3 +25,9 @@ The service worker caches the game shell and single-player files after the first
 - This is an early prototype. It does not yet include public matchmaking, accounts, parental moderation, rate limiting, or production abuse protection.
 - Do not use real names, addresses, phone numbers, passwords, or other personal information in room names or messages.
 - APK is a debug build; EXE is unsigned. Windows may show a security warning for unsigned installers.
+
+
+## Creative world and solo practice
+- The creative sandbox lets players place grass, water, stone, trees, gold, lava, and empty tiles on a small grid. The world is saved locally in that browser/device.
+- Solo mode starts with the optional always-win setting enabled. It is a local practice/fun setting only; it does not change online match rules or grant server-owner privileges.
+- This is a small 2D building prototype inspired by creative sandbox games, not a full Roblox clone or shared persistent 3D world.
