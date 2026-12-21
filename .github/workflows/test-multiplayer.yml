@@ -1,0 +1,61 @@
+name: Multiplayer smoke test
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "game/index.html"
+      - "game/multiplayer.js"
+      - ".github/workflows/test-multiplayer.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Test room creation, WebSocket join, and synchronized turns
+        env:
+          MULTIPLAYER_API: https://doom-infinity-war-multiplayer.jarvis11.workers.dev
+        run: |
+          node --input-type=module <<'NODE'
+          const api = process.env.MULTIPLAYER_API;
+          const created = await fetch(api + "/api/rooms", { method: "POST" });
+          if (created.status !== 201) throw new Error("Room creation failed: HTTP " + created.status);
+          const { code } = await created.json();
+          if (!/^[A-HJ-NP-Z2-9]{6}$/.test(code || "")) throw new Error("Invalid invitation code format");
+          const connect = role => new Promise((resolve, reject) => {
+            const ws = new WebSocket(api.replace(/^https:/, "wss:") + "/ws?room=" + code + "&role=" + role);
+            const timer = setTimeout(() => reject(new Error("WebSocket connection timeout: " + role)), 15000);
+            ws.addEventListener("open", () => { clearTimeout(timer); resolve(ws); }, { once: true });
+            ws.addEventListener("error", () => { clearTimeout(timer); reject(new Error("WebSocket connection failed: " + role)); }, { once: true });
+          });
+          const doom = await connect("doom");
+          const avengers = await connect("avengers");
+          const waitForState = ws => new Promise((resolve, reject) => {
+            const timer = setTimeout(() => reject(new Error("State broadcast timeout")), 10000);
+            const handler = event => {
+              try {
+                const packet = JSON.parse(event.data);
+                if (packet.type === "state") { clearTimeout(timer); ws.removeEventListener("message", handler); resolve(packet.state); }
+              } catch {}
+            };
+            ws.addEventListener("message", handler);
+          });
+          const doomState = waitForState(doom);
+          const avengersState = waitForState(avengers);
+          doom.send(JSON.stringify({ type: "action", action: "attack" }));
+          const [a, b] = await Promise.all([doomState, avengersState]);
+          if (a.teamHp !== 130 || b.teamHp !== 130 || a.turn !== "avengers" || b.turn !== "avengers") {
+            throw new Error("Turn synchronization did not match expected state");
+          }
+          doom.close();
+          avengers.close();
+          console.log("PASS: room creation, both player seats, WebSocket broadcast, and turn synchronization.");
+          console.log("Invitation code was validated but intentionally not printed.");
+          NODE
