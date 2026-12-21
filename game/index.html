@@ -9,7 +9,7 @@
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0,#24304c,var(--bg) 60%);color:var(--text);font-family:system-ui,"Segoe UI",sans-serif;min-height:100vh}
 main{max-width:980px;margin:auto;padding:18px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 h1{font-size:clamp(22px,5vw,36px);margin:8px 0;color:var(--gold)}.sub{opacity:.8;margin:0 0 16px}
-button{border:0;border-radius:12px;padding:12px 16px;font-weight:700;color:white;background:#344563;cursor:pointer;font-size:15px}button:disabled{opacity:.35;cursor:not-allowed}.primary{background:#9a343b}.power{background:#7655a8}.install{background:#246d59}
+button{border:0;border-radius:12px;padding:12px 16px;font-weight:700;color:white;background:#344563;cursor:pointer;font-size:15px}button:disabled{opacity:.35;cursor:not-allowed}.primary{background:#9a343b}.power{background:#7655a8}.install{background:#246d59}.sandbox{margin-top:14px;background:linear-gradient(150deg,#1b2941,#111827);border:1px solid #53627a;border-radius:18px;padding:16px}.sandbox-grid{display:grid;grid-template-columns:repeat(12,minmax(18px,1fr));gap:3px;margin-top:12px}.tile{aspect-ratio:1;border-radius:5px;padding:0;min-width:0;background:#344563;border:1px solid #ffffff20}.tile[data-tile="grass"]{background:#328653}.tile[data-tile="water"]{background:#2875b9}.tile[data-tile="stone"]{background:#7c8798}.tile[data-tile="lava"]{background:#c64e28}.tile[data-tile="gold"]{background:#d7aa35}.tile[data-tile="tree"]{background:#175c37}.tile[data-tile="empty"]{background:#182236}.sandbox-tools{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.sandbox-tools button[aria-pressed="true"]{outline:3px solid #f5d98a}.god-row{display:flex;gap:10px;align-items:center;margin:10px 0;color:#f5d98a}.god-row input{width:20px;height:20px}
 .arena{display:grid;grid-template-columns:1fr 1fr;gap:14px}.card,.log,.controls{background:linear-gradient(150deg,#1b2941,#111827);border:1px solid #35445f;border-radius:18px;padding:16px;box-shadow:0 12px 30px #0005}
 .card h2{margin:0 0 8px}.doom h2{color:#e8b84d}.avengers h2{color:#7db9ff}
 .avatar{font-size:54px;text-align:center;padding:8px}.health{height:13px;background:#30394a;border-radius:20px;overflow:hidden}.bar{height:100%;width:100%;background:#48bd7a;transition:width .25s}.stats{display:flex;justify-content:space-between;margin:9px 0;font-size:14px}
@@ -23,7 +23,7 @@ footer{opacity:.65;font-size:12px;text-align:center;margin:18px 0}
 <article class="card doom"><h2>👑 دکتر دوم — مالک قدرت</h2><div class="avatar">🦹‍♂️</div><div class="health"><div id="doomBar" class="bar"></div></div><div class="stats"><span>سلامتی: <b id="doomHp">100</b></span><span>انرژی: <b id="energy">3</b></span></div></article>
 <article class="card avengers"><h2>🛡️ تیم اونجرز</h2><div class="avatar">🛡️ ⚡ 🏹</div><div class="health"><div id="teamBar" class="bar"></div></div><div class="stats"><span>سلامتی تیم: <b id="teamHp">150</b></span><span>اعضا: ۳</span></div></article>
 </section>
-<section class="online-panel">
+<section class="sandbox"><h2>🌍 دنیای خلاقانه شبیه Roblox</h2><p>زمین خودت را بساز! روی خانه‌ها بزن تا بلوک انتخاب‌شده را قرار بدهی. این دنیا روی همین دستگاه ذخیره می‌شود.</p><div class="sandbox-tools" id="tileTools"><button data-tile-choice="grass" aria-pressed="true">🌱 چمن</button><button data-tile-choice="water" aria-pressed="false">🌊 آب</button><button data-tile-choice="stone" aria-pressed="false">🪨 سنگ</button><button data-tile-choice="tree" aria-pressed="false">🌳 درخت</button><button data-tile-choice="gold" aria-pressed="false">🟨 طلا</button><button data-tile-choice="lava" aria-pressed="false">🔥 گدازه</button><button data-tile-choice="empty" aria-pressed="false">پاک‌کن</button></div><div class="sandbox-grid" id="sandboxGrid" aria-label="زمین ساختنی"></div><div class="sandbox-tools"><button id="saveWorld" class="install">💾 ذخیره دنیا</button><button id="clearWorld">🧹 پاک‌کردن دنیا</button><span id="worldStatus" class="status" aria-live="polite"></span></div></section><section class="online-panel">
 <h2>🌐 بازی آنلاین دونفره</h2>
 <p>یک اتاق بساز و کد ۶ رقمی را فقط با بازیکنی که می‌شناسی به اشتراک بگذار؛ یا کد دوستت را وارد کن.</p>
 <div class="online-row"><button id="createRoom" class="primary">ساخت اتاق — دکتر دوم</button><input id="joinCode" maxlength="6" autocomplete="off" placeholder="کد اتاق"><button id="joinRoom">ورود به اتاق — اونجرز</button></div>
@@ -43,7 +43,7 @@ footer{opacity:.65;font-size:12px;text-align:center;margin:18px 0}
 </div></div>
 </div>
 </section>
-<section id="soloActions" class="controls"><div id="status" class="status">نوبت توست! یکی از حرکت‌ها را انتخاب کن.</div><div class="actions">
+<section id="soloActions" class="controls"><label class="god-row"><input id="godMode" type="checkbox" checked> 👑 حالت پیروزی همیشگی در بازی تک‌نفره</label><div id="status" class="status">نوبت توست! یکی از حرکت‌ها را انتخاب کن.</div><div class="actions">
 <button class="primary" data-action="attack">⚔️ حملهٔ انرژی (۲۰)</button>
 <button class="power" data-action="stone">💎 قدرت سنگ بی‌نهایت (۳۵)</button>
 <button data-action="shield">🛡️ سپر دفاعی</button>
@@ -52,4 +52,4 @@ footer{opacity:.65;font-size:12px;text-align:center;margin:18px 0}
 </div></section>
 <section class="log" id="log" aria-live="polite"><p>به میدان نبرد خوش آمدی، دکتر دوم!</p></section>
 <footer>نسخهٔ آزمایشی • بازی خیالی و غیرگرافیکی • ساخته‌شده برای Windows و Android</footer>
-</main><script src="game.js"></script><script src="multiplayer.js"></script></body></html>
+</main><script src="game.js"></script><script src="sandbox.js"></script><script src="multiplayer.js"></script></body></html>
