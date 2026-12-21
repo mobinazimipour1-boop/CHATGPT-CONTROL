@@ -56,3 +56,8 @@ open CHATGPT-CONTROL.xcodeproj
 ## Cross-platform roadmap
 
 The shared web, Windows, iOS, and Android architecture and proposed API contract are documented in [docs/CROSS_PLATFORM_PLAN.md](docs/CROSS_PLATFORM_PLAN.md). This is a roadmap, not a claim that pairing or remote commands are already implemented. Each device requires its own companion app and explicit user consent.
+
+
+## DOOM: INFINITY WAR game prototype
+
+A touch-friendly, offline-capable PWA prototype for Android and desktop browsers is in [`game/`](game/). It is currently local single-player; online multiplayer and native APK/EXE packaging are future steps. See [`game/README.md`](game/README.md) for run and install notes.
