@@ -1,0 +1,8 @@
+{
+  "appId": "com.mobin.doominfinitywar",
+  "appName": "DOOM Infinity War",
+  "webDir": "game",
+  "server": {
+    "androidScheme": "https"
+  }
+}
