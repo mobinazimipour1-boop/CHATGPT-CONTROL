@@ -56,11 +56,32 @@ jobs:
           const avengersState = waitForState(avengers, expected);
           doom.send(JSON.stringify({ type: "action", action: "attack" }));
           const [a, b] = await Promise.all([doomState, avengersState]);
-          if (!expected(a) || !expected(b)) {
-            throw new Error("Turn synchronization did not match expected state");
-          }
+          if (!expected(a) || !expected(b)) throw new Error("Turn synchronization failed");
+
+          const disconnected = waitForState(avengers, state => state.players.doom === false);
           doom.close();
+          await disconnected;
+          const doomAgain = await connect("doom");
+          const rejoined = waitForState(avengers, state => state.players.doom === true);
+          await rejoined;
+
+          const heartbeat = new Promise((resolve, reject) => {
+            const timer = setTimeout(() => reject(new Error("Server heartbeat timeout")), 40000);
+            const handler = event => {
+              try {
+                const packet = JSON.parse(event.data);
+                if (packet.type === "heartbeat") {
+                  clearTimeout(timer);
+                  doomAgain.removeEventListener("message", handler);
+                  resolve();
+                }
+              } catch {}
+            };
+            doomAgain.addEventListener("message", handler);
+          });
+          await heartbeat;
+          doomAgain.close();
           avengers.close();
-          console.log("PASS: room creation, both player seats, WebSocket broadcast, and turn synchronization.");
+          console.log("PASS: room creation, WebSocket turns, disconnect cleanup, same-code reconnect, and server heartbeat.");
           console.log("Invitation code was validated but intentionally not printed.");
           NODE
