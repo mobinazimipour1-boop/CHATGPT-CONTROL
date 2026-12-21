@@ -1,0 +1,46 @@
+{
+  "name": "doom-infinity-war",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DOOM: INFINITY WAR cross-platform game",
+  "scripts": {
+    "android:init": "cap add android",
+    "android:sync": "cap sync android",
+    "desktop:dist": "electron-builder --win nsis"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.1",
+    "@capacitor/core": "^6.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.1",
+    "electron": "^34.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.mobin.doominfinitywar",
+    "productName": "DOOM Infinity War",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "game/**/*",
+      "electron/main.cjs",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}
