@@ -13,7 +13,7 @@ button{border:0;border-radius:12px;padding:12px 16px;font-weight:700;color:white
 .arena{display:grid;grid-template-columns:1fr 1fr;gap:14px}.card,.log,.controls{background:linear-gradient(150deg,#1b2941,#111827);border:1px solid #35445f;border-radius:18px;padding:16px;box-shadow:0 12px 30px #0005}
 .card h2{margin:0 0 8px}.doom h2{color:#e8b84d}.avengers h2{color:#7db9ff}
 .avatar{font-size:54px;text-align:center;padding:8px}.health{height:13px;background:#30394a;border-radius:20px;overflow:hidden}.bar{height:100%;width:100%;background:#48bd7a;transition:width .25s}.stats{display:flex;justify-content:space-between;margin:9px 0;font-size:14px}
-.controls{margin-top:14px}.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}.status{min-height:28px;color:#f5d98a;font-weight:600}.log{margin-top:14px;min-height:100px;max-height:180px;overflow:auto;line-height:1.8}.log p{margin:2px 0;border-bottom:1px solid #ffffff12}
+.online-panel{margin-top:14px;background:linear-gradient(150deg,#1b2941,#111827);border:1px solid #3c5872;border-radius:18px;padding:16px}.online-panel h2{margin:0 0 8px;color:#8fd7c2}.online-row{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-top:10px}.online-row input{min-width:120px;flex:1;background:#0b1020;color:white;border:1px solid #53627a;border-radius:10px;padding:12px;font:inherit}.room-code{font-size:22px;letter-spacing:4px;color:#f5d98a;font-weight:800}.online-actions{margin-top:12px}.online-actions h3{margin:8px 0}.controls{margin-top:14px}.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}.status{min-height:28px;color:#f5d98a;font-weight:600}.log{margin-top:14px;min-height:100px;max-height:180px;overflow:auto;line-height:1.8}.log p{margin:2px 0;border-bottom:1px solid #ffffff12}
 footer{opacity:.65;font-size:12px;text-align:center;margin:18px 0}
 @media(max-width:620px){main{padding:12px}.arena{grid-template-columns:1fr}.avatar{font-size:42px}.card{padding:13px}.actions button{flex:1 1 42%}}
 </style></head>
@@ -22,6 +22,26 @@ footer{opacity:.65;font-size:12px;text-align:center;margin:18px 0}
 <section class="arena">
 <article class="card doom"><h2>👑 دکتر دوم — مالک قدرت</h2><div class="avatar">🦹‍♂️</div><div class="health"><div id="doomBar" class="bar"></div></div><div class="stats"><span>سلامتی: <b id="doomHp">100</b></span><span>انرژی: <b id="energy">3</b></span></div></article>
 <article class="card avengers"><h2>🛡️ تیم اونجرز</h2><div class="avatar">🛡️ ⚡ 🏹</div><div class="health"><div id="teamBar" class="bar"></div></div><div class="stats"><span>سلامتی تیم: <b id="teamHp">150</b></span><span>اعضا: ۳</span></div></article>
+</section>
+<section class="online-panel">
+<h2>🌐 بازی آنلاین دونفره</h2>
+<p>یک اتاق بساز و کد ۶ رقمی را فقط با بازیکنی که می‌شناسی به اشتراک بگذار؛ یا کد دوستت را وارد کن.</p>
+<div class="online-row"><button id="createRoom" class="primary">ساخت اتاق — دکتر دوم</button><input id="joinCode" maxlength="6" autocomplete="off" placeholder="کد اتاق"><button id="joinRoom">ورود به اتاق — اونجرز</button></div>
+<div id="roomInfo" hidden class="online-row"><span>کد اتاق:</span><b id="roomCode" class="room-code"></b><button id="leaveRoom">خروج از اتاق</button></div>
+<div id="onlineStatus" class="status" aria-live="polite">برای بازی آنلاین، اتاق بساز یا به اتاق دوستت بپیوند.</div>
+<div id="onlineActions" class="online-actions" hidden>
+<div data-role="doom" hidden><h3>حرکت‌های دکتر دوم</h3><div class="actions">
+<button class="primary" data-online-action="attack">⚔️ حملهٔ انرژی (۲۰)</button>
+<button class="power" data-online-action="stone">💎 سنگ بی‌نهایت (۳۵)</button>
+<button data-online-action="shield">🛡️ سپر دفاعی</button>
+<button data-online-action="heal">✨ بازیابی</button>
+</div></div>
+<div data-role="avengers" hidden><h3>حرکت‌های اونجرز</h3><div class="actions">
+<button class="primary" data-online-action="strike">⚡ ضدحمله (۱۸)</button>
+<button data-online-action="guard">🛡️ سپر تیم</button>
+<button data-online-action="recover">✨ بازیابی تیم</button>
+</div></div>
+</div>
 </section>
 <section class="controls"><div id="status" class="status">نوبت توست! یکی از حرکت‌ها را انتخاب کن.</div><div class="actions">
 <button class="primary" data-action="attack">⚔️ حملهٔ انرژی (۲۰)</button>
@@ -32,4 +52,4 @@ footer{opacity:.65;font-size:12px;text-align:center;margin:18px 0}
 </div></section>
 <section class="log" id="log" aria-live="polite"><p>به میدان نبرد خوش آمدی، دکتر دوم!</p></section>
 <footer>نسخهٔ آزمایشی آفلاین • بازی خیالی و غیرگرافیکی • ساخته‌شده برای Windows و Android</footer>
-</main><script src="game.js"></script></body></html>
+</main><script src="game.js"></script><script src="multiplayer.js"></script></body></html>
