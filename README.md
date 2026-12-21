@@ -51,3 +51,8 @@ open CHATGPT-CONTROL.xcodeproj
 - Compute: Free
 
 **محدودیت فعلی:** این backend هنوز به ChatGPT، اپ iOS یا Windows Companion متصل نیست. کنترل از راه دور رایانه، اجرای فرمان‌ها، دریافت تصویر صفحه و APIهای دارای دسترسی کاربری هنوز پیاده‌سازی نشده‌اند. هیچ کلید یا رمز محرمانه‌ای را داخل کد یا مخزن قرار ندهید.
+
+
+## Cross-platform roadmap
+
+The shared web, Windows, iOS, and Android architecture and proposed API contract are documented in [docs/CROSS_PLATFORM_PLAN.md](docs/CROSS_PLATFORM_PLAN.md). This is a roadmap, not a claim that pairing or remote commands are already implemented. Each device requires its own companion app and explicit user consent.
