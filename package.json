@@ -6,7 +6,7 @@
   "scripts": {
     "android:init": "cap add android",
     "android:sync": "cap sync android",
-    "desktop:dist": "electron-builder --win nsis"
+    "desktop:dist": "electron-builder --win nsis --publish never"
   },
   "dependencies": {
     "@capacitor/android": "^6.2.1",
