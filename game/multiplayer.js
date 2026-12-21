@@ -1,5 +1,5 @@
 (() => {
-  const API = "https://doom-infinity-war-multiplayer.workers.dev";
+  const API = "https://doom-infinity-war-multiplayer.jarvis11.workers.dev";
   const $ = id => document.getElementById(id);
   let socket = null;
   let role = null;
