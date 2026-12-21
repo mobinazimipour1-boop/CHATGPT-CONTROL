@@ -1,20 +1,27 @@
-# DOOM: INFINITY WAR — prototype v0.1
+# DOOM: INFINITY WAR — cross-platform prototype
 
-A small, original, non-graphic turn-based battle prototype. The player controls Doctor Doom against an Avengers-inspired team. It uses simple emoji/text presentation and does not include official character artwork, film footage, or music.
+A non-graphic, turn-based superhero battle game with offline single-player and a two-player online room mode.
 
-## Play
-Serve this folder over HTTPS or localhost and open `index.html`. It supports keyboard-free touch controls and desktop mouse controls.
+## Installable builds
+- Android debug APK and Windows installer are produced by GitHub Actions.
+- Open the repository Actions tab, select the latest successful workflow, and download its artifact.
+- Android output is a debug APK for testing, not a Play Store-signed release.
+- The Windows installer is built as an unsigned test installer.
 
-## Install on Android and Windows
-This is a Progressive Web App (PWA), not yet a signed APK or Windows EXE.
-- Android: open the HTTPS game URL in Chrome and choose **Install app** / **Add to Home screen**.
-- Windows: open the HTTPS game URL in Edge or Chrome and choose **Install this site as an app**.
+## Online play
+1. Open the game over HTTPS.
+2. Player one chooses Create room — Doctor Doom.
+3. Share the six-character room code with a friend.
+4. Player two enters the code and joins as the Avengers.
+5. The server validates turns and broadcasts the shared game state.
 
-## Offline
-After the first successful load, the service worker caches the game files for offline play.
+Online play requires the Cloudflare multiplayer Worker to be deployed and its API URL in game/multiplayer.js to match the deployed workers.dev address. The game has no free-text chat and does not ask players for personal details.
 
-## Current limitations
-- Local single-player only; no online multiplayer/server yet.
-- No native Android APK or Windows installer yet.
-- iOS installation can be added later via Safari's Add to Home Screen; native iOS packaging is separate.
-- This is a prototype, not a finished production game.
+## Offline play
+The service worker caches the game shell and single-player files after the first successful load. Online rooms require an internet connection.
+
+## Prototype safety and limitations
+- Room codes are invitations; only share them with people you know.
+- This is an early prototype. It does not yet include public matchmaking, accounts, parental moderation, rate limiting, or production abuse protection.
+- Do not use real names, addresses, phone numbers, passwords, or other personal information in room names or messages.
+- APK is a debug build; EXE is unsigned. Windows may show a security warning for unsigned installers.
