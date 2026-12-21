@@ -4,7 +4,10 @@ const ORIGINS = new Set([
   "https://mobinazimipour1-boop.github.io",
   "https://chatgpt-control.onrender.com",
   "http://localhost:4173",
-  "http://127.0.0.1:4173"
+  "http://127.0.0.1:4173",
+  "https://localhost",
+  "capacitor://localhost",
+  "null"
 ]);
 const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
