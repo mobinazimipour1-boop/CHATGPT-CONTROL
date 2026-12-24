@@ -40,13 +40,6 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
             setPadding(0, 36, 0, 18)
         }
-        val bridgeText = TextView(this).apply {
-            text = "Bridge: Not connected"
-            textSize = 17f
-            setTextColor(Color.rgb(255, 190, 90))
-            gravity = Gravity.CENTER
-            setPadding(0, 12, 0, 12)
-        }
         val note = TextView(this).apply {
             text = "Starter build • Local device status only\nNo remote commands are enabled yet."
             textSize = 13f
@@ -58,7 +51,6 @@ class MainActivity : Activity() {
         layout.addView(title)
         layout.addView(subtitle)
         layout.addView(batteryText)
-        layout.addView(bridgeText)
         layout.addView(note)
         setContentView(layout)
         refreshBattery()
