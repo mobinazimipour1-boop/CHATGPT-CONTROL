@@ -8,7 +8,8 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.mobin.jarvisphone"
+        // Unique package ID so this app can coexist with other JARVIS projects.
+        applicationId = "com.mobin.chatgptcontrol.phone"
         minSdk = 23
         targetSdk = 35
         versionCode = 1
